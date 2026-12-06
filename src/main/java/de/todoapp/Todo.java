@@ -27,4 +27,5 @@ public final class Todo {
     public Priority priority() { return priority; }
     public boolean done() { return done; }
     public Todo withDone(boolean value) { return new Todo(id, title, priority, value); }
+    public Todo withDetails(String newTitle, Priority newPriority) { return new Todo(id, newTitle, newPriority, done); }
 }

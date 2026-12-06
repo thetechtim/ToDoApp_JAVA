@@ -2,9 +2,9 @@ package de.todoapp;
 
 /** The three simple priority groups shown by the app. */
 public enum Priority {
-    HIGH("Hoch", 0),
-    MEDIUM("Mittel", 1),
-    LOW("Später", 2);
+    HIGH("Jetzt wichtig", 0),
+    MEDIUM("Als Nächstes", 1),
+    LOW("Irgendwann", 2);
 
     private final String label;
     private final int order;

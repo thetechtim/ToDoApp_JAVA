@@ -17,6 +17,16 @@ public final class TodoService {
     public List<Todo> todos() { return Collections.unmodifiableList(new ArrayList<>(todos)); }
     public Path file() { return file; }
     public void add(String title, Priority priority) throws IOException { todos.add(new Todo(title, priority)); save(); }
+    public void update(String id, String title, Priority priority) throws IOException {
+        for (int i = 0; i < todos.size(); i++) if (todos.get(i).id().equals(id)) {
+            todos.set(i, todos.get(i).withDetails(title, priority)); save(); return;
+        }
+    }
+    public void changePriority(String id, Priority priority) throws IOException {
+        for (int i = 0; i < todos.size(); i++) if (todos.get(i).id().equals(id)) {
+            Todo todo = todos.get(i); todos.set(i, todo.withDetails(todo.title(), priority)); save(); return;
+        }
+    }
     public void setDone(String id, boolean done) throws IOException {
         replace(id, todo -> todo.withDone(done)); save();
     }

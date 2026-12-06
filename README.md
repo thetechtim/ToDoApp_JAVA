@@ -1,6 +1,6 @@
-# Liste — ToDos
+# Klar — Aufgaben, auf einen Blick
 
-Eine kleine Desktop-ToDo-App auf Java-Basis. Sie ordnet offene Aufgaben in die Gruppen **Hoch**, **Mittel** und **Später** ein. Erledigte Aufgaben bleiben gesammelt sichtbar.
+Eine Desktop-ToDo-App mit einer Java-Oberfläche, die sich am Design der Web-Version orientiert. Aufgaben werden in **Jetzt wichtig**, **Als Nächstes** und **Irgendwann** sortiert. Erledigte Aufgaben bleiben abrufbar.
 
 ## Starten
 
@@ -16,6 +16,10 @@ Alternativ die Dateien in einer Java-IDE öffnen und `TodoApp` starten.
 ## Speichern
 
 Änderungen werden automatisch in `~/.todoapp/todos.properties` gespeichert. Über **Öffnen** kann eine andere ToDo-Datei geladen werden; **Speichern unter…** legt eine Datei an einem gewählten Ort an. Die Datei enthält Titel, Wichtigkeitsgruppe und Erledigt-Status.
+
+## Oberfläche
+
+Die Navigation bietet Ansichten für alle Aufgaben, erledigte Aufgaben und jede Wichtigkeitsgruppe. Aufgaben lassen sich suchen, bearbeiten, abhaken und einer anderen Gruppe zuordnen. Der Dark Mode bleibt für den nächsten Start gespeichert.
 
 ## Aufbau
 
