@@ -21,9 +21,9 @@ public final class TodoApp extends JFrame {
     private final TodoService service;
     private final JPanel root = new JPanel(new BorderLayout()), sidebar = new JPanel();
     private final JPanel list = new JPanel(), insights = new JPanel();
-    private JPanel brandPanel, topbarPanel, topActions, outerWorkspace, taskColumn;
+    private JPanel brandPanel, topbarPanel, topActions, outerWorkspace, taskColumn, headerLeft;
     private JLabel brandName, overviewHeading, groupsHeading;
-    private JButton sidebarAdd, openButton, saveButton, themeButton, overflowButton;
+    private JButton sidebarAdd, menuButton, fileButton, themeButton;
     private final Map<JButton,String> navText = new HashMap<>();
     private final Map<JButton,IconKind> navIcons = new HashMap<>();
     private final Map<JButton,JPanel> navRows = new HashMap<>();
@@ -37,7 +37,7 @@ public final class TodoApp extends JFrame {
     private final List<JButton> navButtons = new ArrayList<>();
     private final List<JLabel> navCounts = new ArrayList<>();
     private final Map<Priority,JLabel> groupCounts = new EnumMap<>(Priority.class);
-    private String view="all", query=""; private boolean reverse, dark;
+    private String view="all", query=""; private boolean reverse, dark, menuOpen=true;
 
     private TodoApp(TodoService service) {
         super("Klar — Aufgaben, auf einen Blick"); this.service=service;
@@ -70,13 +70,15 @@ public final class TodoApp extends JFrame {
 
     private JPanel topbar() {
         topbarPanel=new JPanel(new BorderLayout(14,0)); topbarPanel.putClientProperty("role","topbar"); topbarPanel.setPreferredSize(new Dimension(100,68));topbarPanel.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0,0,1,0,color("line")),new EmptyBorder(17,50,17,50)));
-        topbarPanel.add(crumb,BorderLayout.WEST); topActions=new JPanel(new FlowLayout(FlowLayout.RIGHT,7,0)); topActions.setOpaque(false);
+        headerLeft=new JPanel(new FlowLayout(FlowLayout.LEFT,9,0));headerLeft.setOpaque(false);
+        menuButton=button("","quiet");menuButton.setIcon(new AppIcon(IconKind.MENU,17));menuButton.setToolTipText("Navigation ein- oder ausblenden");menuButton.addActionListener(e->{menuOpen=!menuOpen;adaptLayout();});
+        headerLeft.add(menuButton);headerLeft.add(crumb);topbarPanel.add(headerLeft,BorderLayout.WEST); topActions=new JPanel(new FlowLayout(FlowLayout.RIGHT,7,0)); topActions.setOpaque(false);
         search.setPreferredSize(new Dimension(210,34)); search.setFont(new Font(BODY_FONT,Font.PLAIN,11)); search.setToolTipText("Aufgaben durchsuchen"); search.putClientProperty("role","field"); search.setBorder(BorderFactory.createCompoundBorder(new RoundedBorder("line",8),new EmptyBorder(5,10,5,10)));
         search.getDocument().addDocumentListener(new javax.swing.event.DocumentListener(){public void insertUpdate(javax.swing.event.DocumentEvent e){find();}public void removeUpdate(javax.swing.event.DocumentEvent e){find();}public void changedUpdate(javax.swing.event.DocumentEvent e){find();}private void find(){query=search.getText();refresh();}});
-        openButton=button("Öffnen","quiet"); openButton.addActionListener(e->open()); saveButton=button("Speichern unter…","quiet"); saveButton.addActionListener(e->saveAs());
+        fileButton=button("Datei","quiet");fileButton.setIcon(new AppIcon(IconKind.FILE,15));fileButton.setIconTextGap(7);fileButton.setToolTipText("Datei öffnen oder speichern");
+        JPopupMenu fileMenu=new JPopupMenu();JMenuItem openItem=new JMenuItem("Öffnen…");openItem.addActionListener(e->open());JMenuItem saveItem=new JMenuItem("Speichern unter…");saveItem.addActionListener(e->saveAs());fileMenu.add(openItem);fileMenu.add(saveItem);fileButton.addActionListener(e->fileMenu.show(fileButton,0,fileButton.getHeight()));
         themeButton=button("","quiet");themeButton.setIcon(new AppIcon(IconKind.THEME,16)); themeButton.setToolTipText("Darstellung wechseln"); themeButton.addActionListener(e->toggleTheme());
-        overflowButton=button("","quiet");overflowButton.setIcon(new AppIcon(IconKind.MORE,16));overflowButton.setToolTipText("Weitere Aktionen");JPopupMenu menu=new JPopupMenu();JMenuItem openItem=new JMenuItem("Öffnen…");openItem.addActionListener(e->open());JMenuItem saveItem=new JMenuItem("Speichern unter…");saveItem.addActionListener(e->saveAs());JMenuItem themeItem=new JMenuItem("Darstellung wechseln");themeItem.addActionListener(e->toggleTheme());menu.add(openItem);menu.add(saveItem);menu.addSeparator();menu.add(themeItem);overflowButton.addActionListener(e->menu.show(overflowButton,0,overflowButton.getHeight()));
-        topActions.add(search);topActions.add(openButton);topActions.add(saveButton);topActions.add(themeButton);topActions.add(overflowButton);topbarPanel.add(topActions,BorderLayout.EAST);return topbarPanel;
+        topActions.add(search);topActions.add(fileButton);topActions.add(themeButton);topbarPanel.add(topActions,BorderLayout.EAST);return topbarPanel;
     }
 
     private JPanel workspace() {
@@ -100,16 +102,17 @@ public final class TodoApp extends JFrame {
     /** Switches between full dashboard, single-column, and compact-rail layouts. */
     private void adaptLayout(){
         int width=getWidth();boolean compact=width<760,compactActions=width<980,showInsights=width>=1120;
-        sidebar.setPreferredSize(new Dimension(compact?70:254,0));
-        sidebar.setBorder(new EmptyBorder(compact?18:31,compact?9:22,compact?12:18,compact?9:19));
-        brandName.setVisible(!compact);brandPanel.setLayout(new FlowLayout(compact?FlowLayout.CENTER:FlowLayout.LEFT,9,0));
-        sidebarAdd.setText(compact?"":"Aufgabe hinzufügen");sidebarAdd.setIcon(new AppIcon(IconKind.PLUS,compact?18:16));sidebarAdd.setIconTextGap(10);sidebarAdd.setHorizontalAlignment(compact?SwingConstants.CENTER:SwingConstants.LEFT);
-        sidebarAdd.setMaximumSize(compact?new Dimension(42,40):new Dimension(400,40));sidebarAdd.setToolTipText("Aufgabe hinzufügen");
-        overviewHeading.setVisible(!compact);groupsHeading.setVisible(!compact);
-        for(JButton b:navButtons){b.setText(compact?"":navText.get(b));b.setIcon(new AppIcon(navIcons.get(b),compact?18:15));b.setIconTextGap(10);b.setHorizontalAlignment(compact?SwingConstants.CENTER:SwingConstants.LEFT);b.setPreferredSize(compact?new Dimension(42,39):new Dimension(190,39));navCounts.get(navButtons.indexOf(b)).setVisible(!compact);navRows.get(b).setMaximumSize(new Dimension(compact?52:400,39));}
+        boolean rail=!menuOpen&&!compact;int sidebarWidth=menuOpen?254:compact?0:70;
+        sidebar.setVisible(sidebarWidth>0);sidebar.setPreferredSize(new Dimension(sidebarWidth,0));
+        sidebar.setBorder(sidebarWidth==0?new EmptyBorder(0,0,0,0):new EmptyBorder(rail?18:31,rail?9:22,rail?12:18,rail?9:19));
+        brandName.setVisible(!rail);brandPanel.setLayout(new FlowLayout(rail?FlowLayout.CENTER:FlowLayout.LEFT,9,0));
+        sidebarAdd.setText(rail?"":"Aufgabe hinzufügen");sidebarAdd.setIcon(new AppIcon(IconKind.PLUS,rail?18:16));sidebarAdd.setIconTextGap(10);sidebarAdd.setHorizontalAlignment(rail?SwingConstants.CENTER:SwingConstants.LEFT);
+        sidebarAdd.setMaximumSize(rail?new Dimension(42,40):new Dimension(400,43));sidebarAdd.setToolTipText("Aufgabe hinzufügen");
+        overviewHeading.setVisible(!rail);groupsHeading.setVisible(!rail);
+        for(JButton b:navButtons){b.setText(rail?"":navText.get(b));b.setIcon(new AppIcon(navIcons.get(b),rail?18:15));b.setIconTextGap(10);b.setHorizontalAlignment(rail?SwingConstants.CENTER:SwingConstants.LEFT);b.setPreferredSize(rail?new Dimension(42,39):new Dimension(190,39));navCounts.get(navButtons.indexOf(b)).setVisible(!rail);navRows.get(b).setMaximumSize(new Dimension(rail?52:400,39));}
         crumb.setVisible(!compact);
-        search.setPreferredSize(new Dimension(compact?118:compactActions?150:210,34));
-        openButton.setVisible(!compactActions);saveButton.setVisible(!compactActions);themeButton.setVisible(!compactActions);overflowButton.setVisible(compactActions);
+        search.setPreferredSize(new Dimension(compact?112:compactActions?150:210,34));fileButton.setText(compactActions?"":"Datei");
+        fileButton.setIcon(new AppIcon(IconKind.FILE,compactActions?16:15));fileButton.setPreferredSize(compactActions?new Dimension(38,34):null);
         topbarPanel.setPreferredSize(new Dimension(100,compact?56:compactActions?60:68));
         topbarPanel.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0,0,1,0,color("line")),new EmptyBorder(compact?11:compactActions?13:17,compact?12:compactActions?24:50,compact?11:compactActions?13:17,compact?12:compactActions?24:50)));
         outerWorkspace.setBorder(new EmptyBorder(compact?24:showInsights?49:38,compact?16:showInsights?50:34,compact?24:showInsights?55:38,compact?16:showInsights?50:34));
@@ -174,7 +177,7 @@ public final class TodoApp extends JFrame {
     private IconKind iconForView(String target){return switch(target){case "all"->IconKind.GRID;case "completed"->IconKind.CHECK;case "HIGH"->IconKind.DOT_HIGH;case "MEDIUM"->IconKind.DOT_MEDIUM;default->IconKind.DOT_LOW;};}
     private IconKind iconForPriority(Priority priority){return switch(priority){case HIGH->IconKind.DOT_HIGH;case MEDIUM->IconKind.DOT_MEDIUM;case LOW->IconKind.DOT_LOW;};}
 
-    private enum IconKind { GRID,CHECK,DOT_HIGH,DOT_MEDIUM,DOT_LOW,PLUS,THEME,MORE,SORT,EMPTY,CHEVRON,LIVE }
+    private enum IconKind { GRID,CHECK,DOT_HIGH,DOT_MEDIUM,DOT_LOW,PLUS,THEME,MORE,SORT,EMPTY,CHEVRON,LIVE,MENU,FILE }
     /** Small vector icons drawn by Swing, independent of installed symbol fonts. */
     private final class RoundedPanel extends JPanel {
         private final int radius;
@@ -229,6 +232,8 @@ public final class TodoApp extends JFrame {
                     case EMPTY->{g.setColor(ink);g.drawRoundRect(x+pad,y+pad,inner,inner,Math.max(3,size/5),Math.max(3,size/5));g.drawLine(x+size/3,y+size/2,x+size*2/3,y+size/2);g.drawLine(x+size/3,y+size*2/3,x+size*3/5,y+size*2/3);}
                     case CHEVRON->{g.setColor(ink);g.drawLine(x+size/3,y+size*2/5,mid,y+size*3/5);g.drawLine(mid,y+size*3/5,x+size*2/3,y+size*2/5);}
                     case LIVE->{g.setColor(color("green"));g.fillOval(x+pad,y+pad,inner,inner);}
+                    case MENU->{g.setColor(ink);for(int i=0;i<3;i++){int yy=y+size/4+i*size/4;g.drawLine(x+pad,yy,x+size-pad,yy);}}
+                    case FILE->{g.setColor(ink);int left=x+size/4,top=y+size/8,right=x+size*3/4,bottom=y+size*7/8;g.drawRoundRect(left,top,right-left,bottom-top,2,2);g.drawLine(x+size*2/5,y+size/2,x+size*3/5,y+size/2);g.drawLine(x+size*2/5,y+size*2/3,x+size*3/5,y+size*2/3);}
                 }
             }finally{g.dispose();}
         }

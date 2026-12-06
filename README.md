@@ -15,11 +15,11 @@ Alternativ die Dateien in einer Java-IDE öffnen und `TodoApp` starten.
 
 ## Speichern
 
-Änderungen werden automatisch in `~/.todoapp/todos.properties` gespeichert. Über **Öffnen** kann eine andere ToDo-Datei geladen werden; **Speichern unter…** legt eine Datei an einem gewählten Ort an. Die Datei enthält Titel, Wichtigkeitsgruppe und Erledigt-Status.
+Änderungen werden automatisch in `~/.todoapp/todos.properties` gespeichert. Im Menü **Datei** kannst du eine andere ToDo-Datei öffnen oder die aktuelle Liste an einem gewählten Ort speichern. Die Datei enthält Titel, Wichtigkeitsgruppe und Erledigt-Status.
 
 ## Oberfläche
 
-Die Navigation bietet Ansichten für alle Aufgaben, erledigte Aufgaben und jede Wichtigkeitsgruppe. Aufgaben lassen sich suchen, bearbeiten, abhaken und einer anderen Gruppe zuordnen. Der Dark Mode bleibt für den nächsten Start gespeichert.
+Der Burger-Schalter klappt die linke Navigation ein und aus. Sie bietet Ansichten für alle Aufgaben, erledigte Aufgaben und jede Wichtigkeitsgruppe. Aufgaben lassen sich suchen, bearbeiten, abhaken und einer anderen Gruppe zuordnen. Der Dark Mode bleibt für den nächsten Start gespeichert.
 
 ## Aufbau
 
