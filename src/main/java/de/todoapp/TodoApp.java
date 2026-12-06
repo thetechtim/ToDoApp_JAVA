@@ -2,7 +2,7 @@ package de.todoapp;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-import javax.swing.border.LineBorder;
+import javax.swing.border.AbstractBorder;
 import java.awt.*;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -32,7 +32,7 @@ public final class TodoApp extends JFrame {
     private final JLabel listTitle = label("Offene Aufgaben","ink",15,Font.BOLD), total = label("0","muted",10,Font.PLAIN);
     private final JLabel progressText = label("0 von 0","green",10,Font.BOLD), foot = label("0 offen","muted",9,Font.PLAIN);
     private final JLabel fileInfo = label("","muted",9,Font.PLAIN);
-    private final JTextField search = new JTextField();
+    private final JTextField search = new RoundedTextField(8);
     private final JProgressBar progress = new JProgressBar(0,100);
     private final List<JButton> navButtons = new ArrayList<>();
     private final List<JLabel> navCounts = new ArrayList<>();
@@ -71,7 +71,7 @@ public final class TodoApp extends JFrame {
     private JPanel topbar() {
         topbarPanel=new JPanel(new BorderLayout(14,0)); topbarPanel.putClientProperty("role","topbar"); topbarPanel.setPreferredSize(new Dimension(100,68));topbarPanel.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0,0,1,0,color("line")),new EmptyBorder(17,50,17,50)));
         topbarPanel.add(crumb,BorderLayout.WEST); topActions=new JPanel(new FlowLayout(FlowLayout.RIGHT,7,0)); topActions.setOpaque(false);
-        search.setPreferredSize(new Dimension(210,34)); search.setFont(new Font(BODY_FONT,Font.PLAIN,11)); search.setToolTipText("Aufgaben durchsuchen"); search.putClientProperty("role","field"); search.setBorder(BorderFactory.createCompoundBorder(new LineBorder(color("line")),new EmptyBorder(5,8,5,8)));
+        search.setPreferredSize(new Dimension(210,34)); search.setFont(new Font(BODY_FONT,Font.PLAIN,11)); search.setToolTipText("Aufgaben durchsuchen"); search.putClientProperty("role","field"); search.setBorder(BorderFactory.createCompoundBorder(new RoundedBorder("line",8),new EmptyBorder(5,10,5,10)));
         search.getDocument().addDocumentListener(new javax.swing.event.DocumentListener(){public void insertUpdate(javax.swing.event.DocumentEvent e){find();}public void removeUpdate(javax.swing.event.DocumentEvent e){find();}public void changedUpdate(javax.swing.event.DocumentEvent e){find();}private void find(){query=search.getText();refresh();}});
         openButton=button("Öffnen","quiet"); openButton.addActionListener(e->open()); saveButton=button("Speichern unter…","quiet"); saveButton.addActionListener(e->saveAs());
         themeButton=button("","quiet");themeButton.setIcon(new AppIcon(IconKind.THEME,16)); themeButton.setToolTipText("Darstellung wechseln"); themeButton.addActionListener(e->toggleTheme());
@@ -121,13 +121,13 @@ public final class TodoApp extends JFrame {
     }
 
     private JPanel focusCard() {
-        JPanel p=card();p.putClientProperty("role","focusSurface");p.setLayout(new BoxLayout(p,BoxLayout.Y_AXIS));p.setBorder(new EmptyBorder(17,17,15,17));
+        JPanel p=card();p.putClientProperty("role","focusSurface");p.setLayout(new BoxLayout(p,BoxLayout.Y_AXIS));p.setBorder(BorderFactory.createCompoundBorder(new RoundedBorder("line",10),new EmptyBorder(17,17,15,17)));
         p.add(label("AUFGABENÜBERSICHT","green",9,Font.BOLD));p.add(Box.createVerticalStrut(16));
         JPanel meta=new JPanel(new BorderLayout());meta.setOpaque(false);meta.add(label("Erledigt","muted",9,Font.PLAIN),BorderLayout.WEST);meta.add(progressText,BorderLayout.EAST);p.add(meta);
         progress.setPreferredSize(new Dimension(200,9));progress.setMinimumSize(new Dimension(80,9));progress.setBorderPainted(false);progress.setOpaque(true);progress.setForeground(GREEN);progress.setBackground(new Color(223,233,225));progress.setAlignmentX(LEFT_ALIGNMENT);p.add(Box.createVerticalStrut(6));p.add(progress);p.setMaximumSize(new Dimension(300,190));return p;
     }
     private JPanel groupCard() {
-        JPanel p=card();p.setLayout(new BoxLayout(p,BoxLayout.Y_AXIS));p.setBorder(new EmptyBorder(14,14,10,14));
+        JPanel p=card();p.setLayout(new BoxLayout(p,BoxLayout.Y_AXIS));p.setBorder(BorderFactory.createCompoundBorder(new RoundedBorder("line",10),new EmptyBorder(14,14,10,14)));
         p.add(label("GUT SORTIERT","muted",8,Font.BOLD));p.add(Box.createVerticalStrut(5));p.add(label("Deine Prioritäten","ink",13,Font.BOLD));p.add(Box.createVerticalStrut(9));
         for(Priority priority:Priority.values()){JPanel row=new JPanel(new BorderLayout());row.setOpaque(false);JButton b=button(priority.label(),"priority");b.setIcon(new AppIcon(iconForPriority(priority),8));b.setIconTextGap(8);b.setHorizontalAlignment(SwingConstants.LEFT);b.putClientProperty("priority",priority);b.addActionListener(e->{view=priority.name();refresh();});JLabel count=label("0","muted",9,Font.BOLD);JLabel arrow=label("","muted",12,Font.PLAIN);arrow.setIcon(new AppIcon(IconKind.CHEVRON,10));JPanel action=new JPanel(new FlowLayout(FlowLayout.RIGHT,0,3));action.setOpaque(false);action.add(count);action.add(arrow);row.add(b,BorderLayout.CENTER);row.add(action,BorderLayout.EAST);p.add(row);groupCounts.put(priority,count);}
         p.add(foot);p.setMaximumSize(new Dimension(300,190));return p;
@@ -154,8 +154,8 @@ public final class TodoApp extends JFrame {
         JButton more=button("","quiet");more.setIcon(new AppIcon(IconKind.MORE,15));more.setToolTipText("Weitere Aktionen");more.addActionListener(e->menu(todo));JPanel actions=new JPanel(new FlowLayout(FlowLayout.RIGHT,2,4));actions.setOpaque(false);actions.add(group);actions.add(more);p.add(check,BorderLayout.WEST);p.add(name,BorderLayout.CENTER);p.add(actions,BorderLayout.EAST);return p;}
     private void menu(Todo todo){Object[] options={"Bearbeiten","Löschen","Abbrechen"};int n=JOptionPane.showOptionDialog(this,todo.title(),"Aufgabe",JOptionPane.DEFAULT_OPTION,JOptionPane.PLAIN_MESSAGE,null,options,options[0]);if(n==0)edit(todo);if(n==1&&JOptionPane.showConfirmDialog(this,"Aufgabe wirklich löschen?","Löschen",JOptionPane.YES_NO_OPTION)==JOptionPane.YES_OPTION)mutate(()->service.remove(todo.id()));}
 
-    private void edit(Todo old){JDialog d=new JDialog(this,old==null?"Neue Aufgabe":"Aufgabe bearbeiten",true);JPanel p=new JPanel();p.setLayout(new BoxLayout(p,BoxLayout.Y_AXIS));p.setBorder(new EmptyBorder(24,25,20,25));p.add(label("AUFGABE","green",9,Font.BOLD));p.add(Box.createVerticalStrut(8));p.add(label(old==null?"Neue Aufgabe":"Aufgabe bearbeiten","ink",21,Font.BOLD));p.add(Box.createVerticalStrut(18));p.add(label("Was möchtest du erledigen?","muted",10,Font.BOLD));p.add(Box.createVerticalStrut(7));
-        p.putClientProperty("role","surface");JTextField input=new JTextField(old==null?"":old.title());input.putClientProperty("role","field");input.setMaximumSize(new Dimension(Integer.MAX_VALUE,40));input.setFont(new Font(BODY_FONT,Font.PLAIN,12));input.setBorder(BorderFactory.createCompoundBorder(new LineBorder(color("line")),new EmptyBorder(8,10,8,10)));p.add(input);p.add(Box.createVerticalStrut(15));p.add(label("Wichtigkeit","muted",10,Font.BOLD));p.add(Box.createVerticalStrut(6));JComboBox<Priority> priority=new JComboBox<>(Priority.values());priority.putClientProperty("role","field");priority.setSelectedItem(old==null?defaultPriority():old.priority());priority.setMaximumSize(new Dimension(Integer.MAX_VALUE,36));p.add(priority);p.add(Box.createVerticalStrut(19));
+    private void edit(Todo old){JDialog d=new JDialog(this,old==null?"Neue Aufgabe":"Aufgabe bearbeiten",true);JPanel p=new RoundedPanel(14);p.setLayout(new BoxLayout(p,BoxLayout.Y_AXIS));p.setBorder(BorderFactory.createCompoundBorder(new RoundedBorder("line",14),new EmptyBorder(24,25,20,25)));p.add(label("AUFGABE","green",9,Font.BOLD));p.add(Box.createVerticalStrut(8));p.add(label(old==null?"Neue Aufgabe":"Aufgabe bearbeiten","ink",21,Font.BOLD));p.add(Box.createVerticalStrut(18));p.add(label("Was möchtest du erledigen?","muted",10,Font.BOLD));p.add(Box.createVerticalStrut(7));
+        p.putClientProperty("role","surface");JTextField input=new RoundedTextField(8);input.setText(old==null?"":old.title());input.putClientProperty("role","field");input.setMaximumSize(new Dimension(Integer.MAX_VALUE,40));input.setFont(new Font(BODY_FONT,Font.PLAIN,12));input.setBorder(BorderFactory.createCompoundBorder(new RoundedBorder("line",8),new EmptyBorder(8,10,8,10)));p.add(input);p.add(Box.createVerticalStrut(15));p.add(label("Wichtigkeit","muted",10,Font.BOLD));p.add(Box.createVerticalStrut(6));JComboBox<Priority> priority=new JComboBox<>(Priority.values());priority.putClientProperty("role","field");priority.setSelectedItem(old==null?defaultPriority():old.priority());priority.setMaximumSize(new Dimension(Integer.MAX_VALUE,36));p.add(priority);p.add(Box.createVerticalStrut(19));
         JPanel buttons=new JPanel(new FlowLayout(FlowLayout.RIGHT,7,0));buttons.setOpaque(false);JButton cancel=button("Abbrechen","quiet");cancel.addActionListener(e->d.dispose());JButton save=button("Speichern","accent");save.addActionListener(e->{if(input.getText().trim().isEmpty()){input.requestFocus();return;}mutate(()->{if(old==null)service.add(input.getText(),(Priority)priority.getSelectedItem());else service.update(old.id(),input.getText(),(Priority)priority.getSelectedItem());});d.dispose();});buttons.add(cancel);buttons.add(save);p.add(buttons);recolor(p);d.setContentPane(p);d.setSize(400,300);d.setResizable(false);d.setLocationRelativeTo(this);d.setVisible(true);}
     private Priority defaultPriority(){return switch(view){case "HIGH"->Priority.HIGH;case "MEDIUM"->Priority.MEDIUM;case "LOW"->Priority.LOW;default->Priority.HIGH;};}
     private String viewName(){return switch(view){case "completed"->"Erledigt";case "HIGH"->"Jetzt wichtig";case "MEDIUM"->"Als Nächstes";case "LOW"->"Irgendwann";default->"Alle Aufgaben";};}
@@ -176,6 +176,36 @@ public final class TodoApp extends JFrame {
 
     private enum IconKind { GRID,CHECK,DOT_HIGH,DOT_MEDIUM,DOT_LOW,PLUS,THEME,MORE,SORT,EMPTY,CHEVRON,LIVE }
     /** Small vector icons drawn by Swing, independent of installed symbol fonts. */
+    private final class RoundedPanel extends JPanel {
+        private final int radius;
+        private RoundedPanel(int radius){this.radius=radius;setOpaque(false);}
+        @Override protected void paintComponent(Graphics graphics){Graphics2D g=(Graphics2D)graphics.create();try{g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);g.setColor(getBackground());g.fillRoundRect(0,0,getWidth()-1,getHeight()-1,radius*2,radius*2);}finally{g.dispose();}super.paintComponent(graphics);}
+    }
+
+    private final class RoundedTextField extends JTextField {
+        private final int radius;
+        private RoundedTextField(int radius){this.radius=radius;setOpaque(false);}
+        @Override protected void paintComponent(Graphics graphics){Graphics2D g=(Graphics2D)graphics.create();try{g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);g.setColor(getBackground());g.fillRoundRect(0,0,getWidth()-1,getHeight()-1,radius*2,radius*2);}finally{g.dispose();}super.paintComponent(graphics);}
+    }
+
+    private final class RoundedBorder extends AbstractBorder {
+        private final String colorRole;private final int radius;
+        private RoundedBorder(String colorRole,int radius){this.colorRole=colorRole;this.radius=radius;}
+        @Override public Insets getBorderInsets(Component c,Insets insets){insets.set(1,1,1,1);return insets;}
+        @Override public void paintBorder(Component c,Graphics graphics,int x,int y,int width,int height){Graphics2D g=(Graphics2D)graphics.create();try{g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);g.setColor(color(colorRole));g.drawRoundRect(x,y,width-1,height-1,radius*2,radius*2);}finally{g.dispose();}}
+    }
+
+    private final class SmoothButton extends JButton {
+        private final int radius;private float hover;private float hoverTarget;private javax.swing.Timer hoverTimer;
+        private SmoothButton(String text,int radius){super(text);this.radius=radius;setOpaque(false);setContentAreaFilled(false);setRolloverEnabled(true);
+            addMouseListener(new java.awt.event.MouseAdapter(){@Override public void mouseEntered(java.awt.event.MouseEvent e){animateHover(1f);}@Override public void mouseExited(java.awt.event.MouseEvent e){animateHover(0f);}});
+        }
+        private void animateHover(float target){hoverTarget=target;if(hoverTimer!=null&&hoverTimer.isRunning())return;hoverTimer=new javax.swing.Timer(15,e->{float delta=hoverTarget-hover;hover+=Math.signum(delta)*Math.min(Math.abs(delta),.14f);repaint();if(Math.abs(hoverTarget-hover)<.01f){hover=hoverTarget;hoverTimer.stop();}});hoverTimer.start();}
+        @Override protected void paintComponent(Graphics graphics){Graphics2D g=(Graphics2D)graphics.create();try{g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);Color base=getBackground();Color target="accent".equals(getClientProperty("role"))?(dark?new Color(137,214,184):new Color(18,106,89)):color("mint");Color fill=blend(base,target,hover*.28f);if(getModel().isPressed())fill=blend(fill,getForeground(),.12f);g.setColor(fill);g.fillRoundRect(0,0,getWidth()-1,getHeight()-1,radius*2,radius*2);}finally{g.dispose();}super.paintComponent(graphics);}
+    }
+
+    private Color blend(Color from,Color to,float amount){float a=Math.max(0,Math.min(1,amount));return new Color(Math.round(from.getRed()*(1-a)+to.getRed()*a),Math.round(from.getGreen()*(1-a)+to.getGreen()*a),Math.round(from.getBlue()*(1-a)+to.getBlue()*a));}
+
     private final class AppIcon implements Icon {
         private final IconKind kind; private final int size;
         private AppIcon(IconKind kind,int size){this.kind=kind;this.size=size;}
@@ -203,9 +233,9 @@ public final class TodoApp extends JFrame {
             }finally{g.dispose();}
         }
     }
-    private JPanel card(){JPanel p=new JPanel();p.putClientProperty("role","surface");p.setBackground(color("surface"));p.setBorder(BorderFactory.createCompoundBorder(new LineBorder(color("line")),new EmptyBorder(12,12,12,12)));p.setAlignmentX(LEFT_ALIGNMENT);return p;}
+    private JPanel card(){JPanel p=new RoundedPanel(10);p.putClientProperty("role","surface");p.setBackground(color("surface"));p.setBorder(BorderFactory.createCompoundBorder(new RoundedBorder("line",10),new EmptyBorder(12,12,12,12)));p.setAlignmentX(LEFT_ALIGNMENT);return p;}
     private JLabel label(String text,String role,int size,int style){JLabel l=new JLabel(text);l.setFont(new Font(size>=18?DISPLAY_FONT:BODY_FONT,style,size));l.putClientProperty("role",role);l.setForeground(color(role));return l;}
-    private JButton button(String text,String role){JButton b=new JButton(text);b.putClientProperty("role",role);b.setFont(new Font(BODY_FONT,Font.PLAIN,10));b.setFocusPainted(false);b.setBorder(new EmptyBorder(8,9,8,9));if(role.equals("accent")){b.setBackground(color("accent"));b.setForeground(dark?Color.BLACK:Color.WHITE);}else if(role.equals("sidebarAdd")){b.setBackground(color("surface"));b.setForeground(color("green"));b.setBorder(new LineBorder(color("line")));}else if(role.equals("nav")){b.setBackground(color("sidebar"));b.setForeground(color("muted"));b.setBorder(new EmptyBorder(8,8,8,4));}else{b.setBackground(color("surface"));b.setForeground(color("muted"));}return b;}
+    private JButton button(String text,String role){JButton b=new SmoothButton(text,8);b.putClientProperty("role",role);b.setFont(new Font(BODY_FONT,Font.PLAIN,10));b.setFocusPainted(false);b.setBorder(new EmptyBorder(8,9,8,9));if(role.equals("accent")){b.setBackground(color("accent"));b.setForeground(dark?Color.BLACK:Color.WHITE);}else if(role.equals("sidebarAdd")){b.setBackground(color("surface"));b.setForeground(color("green"));b.setBorder(new RoundedBorder("line",8));}else if(role.equals("nav")){b.setBackground(color("sidebar"));b.setForeground(color("muted"));b.setBorder(new EmptyBorder(8,8,8,4));}else{b.setBackground(color("surface"));b.setForeground(color("muted"));}return b;}
     private static String preferredFont(String name,String fallback){for(String family:GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames())if(family.equalsIgnoreCase(name))return name;return fallback;}
     private String escape(String s){return s.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;");}
     @FunctionalInterface private interface IoAction{void run()throws IOException;}
