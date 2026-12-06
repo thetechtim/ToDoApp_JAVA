@@ -19,7 +19,7 @@ Alternativ die Dateien in einer Java-IDE öffnen und `TodoApp` starten.
 
 ## Oberfläche
 
-Der Burger-Schalter klappt die linke Navigation ein und aus. Sie bietet Ansichten für alle Aufgaben, erledigte Aufgaben und jede Wichtigkeitsgruppe. Aufgaben lassen sich suchen, bearbeiten, abhaken und einer anderen Gruppe zuordnen. Der Dark Mode bleibt für den nächsten Start gespeichert.
+Der Burger-Schalter klappt die linke Navigation ein und aus. Sie bietet Ansichten für alle Aufgaben, erledigte Aufgaben und jede Wichtigkeitsgruppe. Aufgaben lassen sich bearbeiten, abhaken und einer anderen Gruppe zuordnen. Der Dark Mode bleibt für den nächsten Start gespeichert.
 
 ## Aufbau
 
