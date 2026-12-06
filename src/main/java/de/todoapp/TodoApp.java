@@ -49,7 +49,7 @@ public final class TodoApp extends JFrame {
     private void build() {
         sidebar.setLayout(new BoxLayout(sidebar,BoxLayout.Y_AXIS)); sidebar.setBorder(new EmptyBorder(31,22,18,19)); sidebar.setPreferredSize(new Dimension(254,0));
         brandPanel=new JPanel(new FlowLayout(FlowLayout.LEFT,9,0)); brandPanel.setOpaque(false);
-        JLabel mark=label("","green",16,Font.BOLD); mark.setIcon(new AppIcon(IconKind.CHECK,18));mark.putClientProperty("role","accent"); mark.setOpaque(true); mark.setBackground(new Color(231,242,238)); mark.setHorizontalAlignment(SwingConstants.CENTER); mark.setPreferredSize(new Dimension(33,33));
+        JComponent mark=new BrandMark();mark.setPreferredSize(new Dimension(33,33));
         brandName=label("klar","ink",23,Font.BOLD);brandPanel.add(mark);brandPanel.add(brandName);sidebar.add(brandPanel);sidebar.add(Box.createVerticalStrut(25));
         sidebarAdd=button("Aufgabe hinzufügen","sidebarAdd");sidebarAdd.setFont(new Font(BODY_FONT,Font.BOLD,12));sidebarAdd.setIcon(new AppIcon(IconKind.PLUS,16));sidebarAdd.setIconTextGap(10);sidebarAdd.setHorizontalAlignment(SwingConstants.LEFT);sidebarAdd.setAlignmentX(Component.LEFT_ALIGNMENT);sidebarAdd.setBorder(BorderFactory.createCompoundBorder(new RoundedBorder("line",9),new EmptyBorder(9,12,9,12)));sidebarAdd.setMaximumSize(new Dimension(400,43)); sidebarAdd.setToolTipText("Aufgabe hinzufügen");sidebarAdd.addActionListener(e->edit(null)); sidebar.add(sidebarAdd);
         sidebar.add(Box.createVerticalStrut(25)); overviewHeading=label("ÜBERSICHT","muted",9,Font.BOLD);sidebar.add(overviewHeading);sidebar.add(Box.createVerticalStrut(8));
@@ -183,6 +183,22 @@ public final class TodoApp extends JFrame {
         @Override protected void paintComponent(Graphics graphics){Graphics2D g=(Graphics2D)graphics.create();try{g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);g.setColor(getBackground());g.fillRoundRect(0,0,getWidth()-1,getHeight()-1,radius*2,radius*2);}finally{g.dispose();}super.paintComponent(graphics);}
     }
 
+    private final class BrandMark extends JComponent {
+        private BrandMark(){setOpaque(false);}
+        @Override protected void paintComponent(Graphics graphics){
+            Graphics2D g=(Graphics2D)graphics.create();
+            try{
+                g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+                float scale=Math.min(getWidth(),getHeight())/64f;
+                int size=Math.min(getWidth(),getHeight()),left=(getWidth()-size)/2,top=(getHeight()-size)/2;
+                g.setColor(color("accent"));g.fillRoundRect(left,top,size,size,Math.round(38*scale),Math.round(38*scale));
+                g.setColor(dark?new Color(20,30,25):Color.WHITE);g.setStroke(new BasicStroke(Math.max(1f,6*scale),BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));
+                g.drawLine(left+Math.round(16*scale),top+Math.round(32*scale),left+Math.round(27*scale),top+Math.round(43*scale));
+                g.drawLine(left+Math.round(27*scale),top+Math.round(43*scale),left+Math.round(49*scale),top+Math.round(19*scale));
+            }finally{g.dispose();}
+        }
+    }
+
     private final class RoundedTextField extends JTextField {
         private final int radius;
         private RoundedTextField(int radius){this.radius=radius;setOpaque(false);}
@@ -220,17 +236,17 @@ public final class TodoApp extends JFrame {
                 float stroke=Math.max(1f,size/12f);g.setStroke(new BasicStroke(stroke,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));
                 int pad=Math.max(1,size/6),inner=size-2*pad,mid=x+size/2,cy=y+size/2;
                 switch(kind){
-                    case GRID->{int cell=Math.max(2,size/3-2),gap=Math.max(1,size/10);for(int r=0;r<2;r++)for(int col=0;col<2;col++)g.fillRoundRect(x+pad+col*(cell+gap),y+pad+r*(cell+gap),cell,cell,Math.max(1,size/10),Math.max(1,size/10));}
-                    case CHECK->{g.setColor(ink);g.drawOval(x+pad,y+pad,inner,inner);g.drawLine(x+size/3,y+size/2,x+size*5/12,y+size*2/3);g.drawLine(x+size*5/12,y+size*2/3,x+size*3/4,y+size/3);}
-                    case DOT_HIGH,DOT_MEDIUM,DOT_LOW->{Priority p=kind==IconKind.DOT_HIGH?Priority.HIGH:kind==IconKind.DOT_MEDIUM?Priority.MEDIUM:Priority.LOW;g.setColor(groupColor(p));int d=kind==IconKind.DOT_MEDIUM?size-2*pad:size*2/3;int ox=x+(size-d)/2,oy=y+(size-d)/2;if(kind==IconKind.DOT_MEDIUM)g.drawOval(ox,oy,d,d);else if(kind==IconKind.DOT_LOW){g.drawOval(ox,oy,d,d);g.fillOval(mid-size/8,cy-size/8,size/4,size/4);}else g.fillOval(ox,oy,d,d);}
+                    case GRID->{g.setColor(ink);int cell=Math.max(2,size/3),gap=Math.max(1,size/8),round=Math.max(1,size/8);for(int r=0;r<2;r++)for(int col=0;col<2;col++)g.drawRoundRect(x+pad+col*(cell+gap),y+pad+r*(cell+gap),cell,cell,round,round);}
+                    case CHECK->{g.setColor(ink);int left=x+size/5,top=y+size/5,d=size*3/5;g.drawArc(left,top,d,d,48,282);g.drawLine(x+size*3/10,y+size/2,x+size*9/20,y+size*13/20);g.drawLine(x+size*9/20,y+size*13/20,x+size*4/5,y+size/5);}
+                    case DOT_HIGH,DOT_MEDIUM,DOT_LOW->{Priority p=kind==IconKind.DOT_HIGH?Priority.HIGH:kind==IconKind.DOT_MEDIUM?Priority.MEDIUM:Priority.LOW;g.setColor(groupColor(p));int d=Math.max(2,size*2/3);g.fillOval(x+(size-d)/2,y+(size-d)/2,d,d);}
                     case PLUS->{g.setColor(component instanceof JComponent jc&&"sidebarAdd".equals(jc.getClientProperty("role"))?color("green"):ink);g.drawLine(mid,y+pad,mid,y+size-pad);g.drawLine(x+pad,cy,x+size-pad,cy);}
                     case THEME->{g.setColor(ink);g.drawOval(x+pad,y+pad,inner,inner);g.fillArc(x+pad,y+pad,inner,inner,90,180);}
                     case MORE->{g.setColor(ink);int d=Math.max(2,size/6);for(int i=0;i<3;i++)g.fillOval(x+size/2-d/2,y+size/4+i*size/4-d/2,d,d);}
-                    case SORT->{g.setColor(ink);for(int i=0;i<3;i++){int yy=y+size/4+i*size/4;g.drawLine(x+pad,yy,x+size-pad-i*size/8,yy);}g.drawLine(x+size*3/4,y+size/5,x+size*3/4,y+size*4/5);g.drawLine(x+size*3/4,y+size*4/5,x+size*2/3,y+size*2/3);g.drawLine(x+size*3/4,y+size*4/5,x+size*5/6,y+size*2/3);}
+                    case SORT->{g.setColor(ink);float scale=size/24f;g.setStroke(new BasicStroke(Math.max(1f,1.8f*scale),BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.drawLine(x+Math.round(4*scale),y+Math.round(6*scale),x+Math.round(20*scale),y+Math.round(6*scale));g.drawLine(x+Math.round(7*scale),y+Math.round(12*scale),x+Math.round(20*scale),y+Math.round(12*scale));g.drawLine(x+Math.round(10*scale),y+Math.round(18*scale),x+Math.round(20*scale),y+Math.round(18*scale));g.drawLine(x+Math.round(4*scale),y+Math.round(12*scale),x+Math.round(7*scale),y+Math.round(15*scale));g.drawLine(x+Math.round(7*scale),y+Math.round(15*scale),x+Math.round(10*scale),y+Math.round(12*scale));}
                     case EMPTY->{g.setColor(ink);g.drawRoundRect(x+pad,y+pad,inner,inner,Math.max(3,size/5),Math.max(3,size/5));g.drawLine(x+size/3,y+size/2,x+size*2/3,y+size/2);g.drawLine(x+size/3,y+size*2/3,x+size*3/5,y+size*2/3);}
                     case CHEVRON->{g.setColor(ink);g.drawLine(x+size/3,y+size*2/5,mid,y+size*3/5);g.drawLine(mid,y+size*3/5,x+size*2/3,y+size*2/5);}
                     case LIVE->{g.setColor(color("green"));g.fillOval(x+pad,y+pad,inner,inner);}
-                    case MENU->{g.setColor(ink);for(int i=0;i<3;i++){int yy=y+size/4+i*size/4;g.drawLine(x+pad,yy,x+size-pad,yy);}}
+                    case MENU->{g.setColor(ink);float scale=size/24f;for(int i=0;i<3;i++){int yy=y+Math.round((7+i*5)*scale);g.drawLine(x+Math.round(4*scale),yy,x+Math.round(20*scale),yy);}}
                     case FILE->{g.setColor(ink);int left=x+size/4,top=y+size/8,right=x+size*3/4,bottom=y+size*7/8;g.drawRoundRect(left,top,right-left,bottom-top,2,2);g.drawLine(x+size*2/5,y+size/2,x+size*3/5,y+size/2);g.drawLine(x+size*2/5,y+size*2/3,x+size*3/5,y+size*2/3);}
                 }
             }finally{g.dispose();}
