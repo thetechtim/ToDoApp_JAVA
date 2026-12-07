@@ -10,9 +10,13 @@ $classesDir = Join-Path $buildRoot 'classes'
 $distDir = Join-Path $projectRoot 'dist'
 $appJar = Join-Path $buildRoot 'Klar.jar'
 $installer = Join-Path $distDir 'Klar-1.0.0.exe'
+$localWixBin = Join-Path $buildRoot 'wix'
 
 if (-not (Test-Path $javac) -or -not (Test-Path $jar) -or -not (Test-Path $jpackage)) {
     throw 'Ein vollständiges JDK mit javac, jar und jpackage wird benötigt.'
+}
+if ((Test-Path (Join-Path $localWixBin 'candle.exe')) -and (Test-Path (Join-Path $localWixBin 'light.exe'))) {
+    $env:PATH = "$localWixBin;$env:PATH"
 }
 
 New-Item -ItemType Directory -Force -Path $classesDir, $distDir | Out-Null

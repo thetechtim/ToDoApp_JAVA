@@ -21,7 +21,7 @@ Mit einem JDK 17 oder neuer und dem WiX Toolset 3 lässt sich ein Windows-Instal
 .\build-installer.ps1
 ```
 
-Der Installer wird unter `dist/Klar-1.0.0.exe` abgelegt. Das WiX Toolset kann mit `winget install -e --id WiXToolset.WiXToolset` installiert werden.
+Der Installer wird unter `dist/Klar-1.0.0.exe` abgelegt. Das WiX Toolset kann mit `winget install -e --id WiXToolset.WiXToolset` installiert werden. Alternativ die portablen WiX-3.14.1-Binärdateien in `build/wix` entpacken; das Buildskript erkennt sie dort automatisch.
 
 ## Speichern
 
