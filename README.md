@@ -13,6 +13,16 @@ java -cp out de.todoapp.TodoApp
 
 Alternativ die Dateien in einer Java-IDE öffnen und `TodoApp` starten.
 
+## Windows-Installer erstellen
+
+Mit einem JDK 17 oder neuer und dem WiX Toolset 3 lässt sich ein Windows-Installer mit eigener Java-Laufzeit erstellen. Danach im Projektordner ausführen:
+
+```powershell
+.\build-installer.ps1
+```
+
+Der Installer wird unter `dist/Klar-1.0.0.exe` abgelegt. Das WiX Toolset kann mit `winget install -e --id WiXToolset.WiXToolset` installiert werden.
+
 ## Speichern
 
 Änderungen werden automatisch in `~/.todoapp/todos.properties` gespeichert. Im Menü **Datei** kannst du eine andere ToDo-Datei öffnen oder die aktuelle Liste an einem gewählten Ort speichern. Die Datei enthält Titel, Wichtigkeitsgruppe und Erledigt-Status.
